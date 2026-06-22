@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Value Pokédex</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+  :root{
+    --red:#EE1515; --red-dark:#B31010; --blue:#2A75BB; --yellow:#FFCB05; --yellow-dark:#C99A00;
+    --bg:#FFF8E7; --surface:#ffffff; --surface2:#F4F0DF; --surface3:#E7E2CC;
+    --text:#23232E; --text2:#5b5b6b; --text3:#9a9786; --border:#D9D2B8;
+    --accent:#EE1515; --good:#2E9E6B; --bad:#E0592F;
+    --font:'Fredoka',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);background-image:radial-gradient(var(--surface3) 1.2px,transparent 1.2px);background-size:24px 24px;color:var(--text);font-family:var(--font);line-height:1.6;}
+  .wrap{max-width:820px;margin:0 auto;padding:1.5rem 1.25rem 4rem;}
+  .banner{display:flex;align-items:center;gap:14px;background:var(--red);border:3px solid var(--text);border-radius:20px;padding:14px 18px;box-shadow:0 5px 0 var(--red-dark);margin-bottom:1.1rem;}
+  .pokeball{width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:3px solid #17171c;overflow:hidden;background:radial-gradient(circle at 50% 50%,#fff 0 6px,#17171c 6px 9.5px,rgba(0,0,0,0) 9.5px),linear-gradient(#EE1515 0 43%,#17171c 43% 57%,#fff 57% 100%);}
+  .banner h1{font-size:23px;font-weight:700;margin:0;color:#fff;letter-spacing:.3px;text-shadow:0 2px 0 var(--red-dark);}
+  .banner .tag{font-size:12.5px;color:#ffe2e2;font-weight:500;margin:2px 0 0;}
+  h3{font-size:16px;font-weight:600;margin:0 0 .7rem;color:var(--text);}
+  .sub{color:var(--text2);font-size:14.5px;margin:0 0 1.25rem;}
+  .card{background:var(--surface);border:2.5px solid var(--text);border-radius:18px;padding:1.25rem;box-shadow:0 5px 0 rgba(35,35,46,.10);}
+  label{font-size:13px;color:var(--text2);font-weight:500;display:block;}
+  select,input[type=checkbox]{accent-color:var(--red)}
+  select{width:100%;margin-top:4px;height:40px;padding:0 12px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:14px;font-family:var(--font);cursor:pointer;}
+  select:focus{outline:none;border-color:var(--blue);}
+  .badge{text-align:center;padding:12px 8px;border-radius:16px;border:3px solid var(--text);box-shadow:0 3px 0 rgba(35,35,46,.15);}
+  .badge .lab{font-size:12px;font-weight:500}.badge .ltr{font-size:32px;font-weight:700;line-height:1.1}
+  .gauge{height:14px;border-radius:9px;background:var(--surface3);margin-top:8px;overflow:hidden;border:2px solid var(--text);}
+  .gauge>div{height:100%;transition:width .2s}
+  .chip{font-size:12px;padding:4px 10px;border-radius:20px;background:var(--surface2);color:var(--text);font-weight:500}
+  .bchip{font-size:12px;padding:4px 10px;border-radius:20px;border:2px solid var(--border);font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+  .tabs{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+  .tab{font-size:14px;font-weight:600;padding:9px 16px;border:2.5px solid var(--text);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer;box-shadow:0 3px 0 rgba(35,35,46,.12);font-family:var(--font);}
+  .tab.on{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red-dark);}
+  button.preset{font-size:13px;font-weight:500;padding:8px 13px;border:2px solid var(--text);border-radius:12px;background:var(--yellow);color:#5a4500;cursor:pointer;box-shadow:0 3px 0 var(--yellow-dark);font-family:var(--font);}
+  button.preset:hover{filter:brightness(1.04)}
+  button.preset:active{transform:translateY(2px);box-shadow:0 1px 0 var(--yellow-dark);}
+  .row{display:flex;flex-wrap:wrap;gap:6px}
+  .note{font-size:12px;color:var(--text3);line-height:1.6;margin-top:.75rem}
+  a{color:var(--blue);font-weight:500}
+  details{margin-top:1.25rem;font-size:14px;color:var(--text2)}
+  summary{cursor:pointer;color:var(--text);font-weight:600}
+  table.m{width:100%;border-collapse:collapse;font-size:13px;margin-top:.5rem}
+  table.m td,table.m th{padding:6px 6px;border-bottom:2px solid var(--surface3);vertical-align:top;text-align:left}
+  table.m td:first-child{color:var(--text2);white-space:nowrap}
+  .cost{font-family:var(--font);font-variant-numeric:tabular-nums;font-weight:600}
+  .hidden{display:none}
+  footer{margin-top:2rem;font-size:12px;color:var(--text3)}
+  .seesaw{height:16px;border-radius:10px;background:var(--surface3);position:relative;overflow:hidden;margin:10px 0;border:2px solid var(--text);}
+  .seesaw>div{position:absolute;top:0;bottom:0}
+  .mkt{color:var(--blue);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <div class="pokeball" aria-hidden="true"></div>
+    <div>
+      <h1>Trade Value Pokédex</h1>
+      <p class="tag">Market-calibrated · Stardust costs · fairness checker · 188 species</p>
+    </div>
+  </div>
+  <p class="sub">Weights are tuned to ~2,100 live eldorado listings: background tier, shiny &amp; form drive value; species identity barely moves it. Pick a Pokémon and set the trade-specific factors.</p>
+
+  <div class="tabs">
+    <button class="tab on" data-t="appraise">Appraise</button>
+    <button class="tab" data-t="fair">Fair trades</button>
+    <button class="tab" data-t="versus">Head-to-head</button>
+  </div>
+
+  <!-- APPRAISE -->
+  <div id="panel-appraise" class="card">
+    <div style="display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:center;margin-bottom:1.1rem">
+      <div class="badge" id="A_badge"><div class="lab">trade tier</div><div class="ltr" id="A_tier">S</div></div>
+      <div>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <span style="font-size:13px;color:var(--text2)">desirability</span>
+          <span id="A_score" style="font-size:24px;font-weight:700">—</span><span style="font-size:13px;color:var(--text3)">/ 100</span>
+          <span style="margin-left:auto;font-size:13px;color:var(--text2)">rarity index <b id="A_raw">—</b></span>
+        </div>
+        <div class="gauge"><div id="A_gauge" style="width:0%"></div></div>
+        <div id="A_verdict" style="font-size:13px;color:var(--text2);margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:1.1rem">
+      <button class="preset" data-p="osaka">Osaka shiny Rayquaza</button>
+      <button class="preset" data-p="apex">Apex Lugia</button>
+      <button class="preset" data-p="cday">Community Day shiny</button>
+      <button class="preset" data-p="mythic">Shiny Mew</button>
+    </div>
+
+    <label style="margin-bottom:1rem">Species <span style="color:var(--text3)">— auto-fills class, fan &amp; meta</span>
+      <select id="A_species"></select>
+    </label>
+    <div class="row" style="margin-bottom:1.1rem">
+      <span class="chip" id="A_cClass">class</span><span class="chip" id="A_cMeta">meta</span><span class="chip" id="A_cFan">fan</span><span class="chip" id="A_cShiny">shiny</span>
+    </div>
+
+    <div class="grid">
+      <label>Shiny status / source<select id="A_shiny"><option value="1.0">Not shiny</option><option value="3.0">Shiny — Community Day (C)</option><option value="4.5">Shiny — limited event (B)</option><option value="6.0" selected>Shiny — rare wild / costume (A)</option><option value="8.0">Shiny — raid/egg/baby (S)</option></select><span id="A_shinyNote" style="font-size:11px;color:var(--text3)"></span></label>
+      <label>Background<select id="A_bg"></select></label>
+      <label>Form<select id="A_form"></select></label>
+      <label>Obtainability<select id="A_obtain"><option value="1.0">Available now / regular</option><option value="1.3">Returns occasionally</option><option value="1.8">Rare return, long gaps</option><option value="2.5" selected>Likely never again / one-time</option></select></label>
+      <label>Level<select id="A_level"><option value="1.0">Any / unspecified</option><option value="1.05">Lv 30–39</option><option value="1.1">Lv 40</option><option value="1.2">Lv 41–49 (XL)</option><option value="1.3">Lv 50 (maxed)</option></select></label>
+      <label>Charged moves<select id="A_moves"><option value="1.0">1 move (standard)</option><option value="1.1">2nd charged move</option><option value="1.3">Legacy / exclusive move</option><option value="1.4">Legacy + 2nd move</option></select></label>
+      <label>IV quality (rerolls!)<select id="A_iv"><option value="1.0">Any IVs</option><option value="1.15">100% hundo / rank 1</option></select></label>
+      <label>Lucky status<select id="A_trinket"><option value="1.0">Not lucky</option><option value="1.1">Lucky Trinket / guaranteed Lucky</option></select></label>
+      <label>Catch age<select id="A_age"><option value="1.0">Recent</option><option value="1.2">2020 or earlier (auto-Lucky)</option></select></label>
+    </div>
+
+    <div style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--surface3)">
+      <h3 style="font-size:14px">Market reference — eldorado</h3>
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <span class="cost mkt" id="A_market" style="font-size:22px">—</span>
+        <span style="font-size:13px;color:var(--text2)" id="A_marketUsd"></span>
+      </div>
+      <div class="note">Calibrated band from ~2,100 live listings (asking prices — skew high). Background tier, shiny &amp; form drive nearly all of it.</div>
+    </div>
+
+    <div style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--surface3)">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:8px">factor breakdown</div>
+      <div class="row" id="A_break"></div>
+    </div>
+
+    <div style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--surface3)">
+      <h3 style="font-size:14px">Stardust to receive this Pokémon</h3>
+      <div class="grid" style="margin-bottom:10px">
+        <label>Friendship level<select id="A_friend"><option value="good">Good (0% off)</option><option value="great">Great (20%)</option><option value="ultra">Ultra (92%)</option><option value="best" selected>Best (96%)</option></select></label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:24px"><input type="checkbox" id="A_new" style="width:auto"> New to your Pokédex</label>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <span class="cost" id="A_cost" style="font-size:22px">—</span><span style="font-size:13px;color:var(--text2)">Stardust</span>
+        <span id="A_special" class="bchip" style="margin-left:auto">—</span>
+      </div>
+      <div class="note" id="A_costNote"></div>
+    </div>
+  </div>
+
+  <!-- FAIR TRADES -->
+  <div id="panel-fair" class="card hidden">
+    <h3>What's a fair trade for…</h3>
+    <div class="grid" style="margin-bottom:1rem">
+      <label>Species<select id="F_species"></select></label>
+      <label>Shiny status<select id="F_shiny"><option value="1.0">Not shiny</option><option value="3.0">Shiny (C)</option><option value="4.5">Shiny (B)</option><option value="6.0" selected>Shiny (A)</option><option value="8.0">Shiny (S)</option></select></label>
+      <label>Background<select id="F_bg"></select></label>
+      <label>Form<select id="F_form"></select></label>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:1rem;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--text2)">index</span><span id="F_raw" style="font-size:22px;font-weight:700">—</span>
+      <span class="mkt" id="F_eur" style="font-size:14px"></span>
+      <span id="F_tier" class="bchip" style="margin-left:auto">—</span>
+    </div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Roughly equal trades (within ±15%) — sorted by closeness</div>
+    <div id="F_list"></div>
+    <div class="note">Value-equivalent packages, not live listings. A near-even index is a trade most trainers would call fair.</div>
+  </div>
+
+  <!-- HEAD TO HEAD -->
+  <div id="panel-versus" class="card hidden">
+    <h3>Who's getting the better deal?</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:600">You give</div>
+        <select id="V_a_species" style="margin-bottom:8px"></select>
+        <select id="V_a_shiny" style="margin-bottom:8px"><option value="1.0">Not shiny</option><option value="3.0">Shiny (C)</option><option value="4.5">Shiny (B)</option><option value="6.0" selected>Shiny (A)</option><option value="8.0">Shiny (S)</option></select>
+        <select id="V_a_bg" style="margin-bottom:8px"></select>
+        <select id="V_a_form"></select>
+      </div>
+      <div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:600">You get</div>
+        <select id="V_b_species" style="margin-bottom:8px"></select>
+        <select id="V_b_shiny" style="margin-bottom:8px"><option value="1.0">Not shiny</option><option value="3.0">Shiny (C)</option><option value="4.5">Shiny (B)</option><option value="6.0">Shiny (A)</option><option value="8.0" selected>Shiny (S)</option></select>
+        <select id="V_b_bg" style="margin-bottom:8px"></select>
+        <select id="V_b_form"></select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+      <div class="badge" id="V_a_badge"><div class="lab" id="V_a_name">give</div><div class="ltr" id="V_a_raw">—</div><div class="lab mkt" id="V_a_eur"></div></div>
+      <div class="badge" id="V_b_badge"><div class="lab" id="V_b_name">get</div><div class="ltr" id="V_b_raw">—</div><div class="lab mkt" id="V_b_eur"></div></div>
+    </div>
+    <div class="seesaw"><div id="V_bar"></div></div>
+    <div id="V_verdict" style="font-size:15px;font-weight:600;text-align:center;margin:8px 0"></div>
+
+    <div style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--surface3)">
+      <div class="grid" style="margin-bottom:10px">
+        <label>Friendship level<select id="V_friend"><option value="good">Good (0%)</option><option value="great">Great (20%)</option><option value="ultra">Ultra (92%)</option><option value="best" selected>Best (96%)</option></select></label>
+      </div>
+      <table class="m">
+        <tr><th></th><th>Receives</th><th>Special?</th><th>New</th><th>Stardust</th></tr>
+        <tr><td>You</td><td id="V_youGet">—</td><td id="V_youSp">—</td><td><input type="checkbox" id="V_youNew" style="width:auto"></td><td class="cost" id="V_youCost">—</td></tr>
+        <tr><td>Partner</td><td id="V_pGet">—</td><td id="V_pSp">—</td><td><input type="checkbox" id="V_pNew" style="width:auto"></td><td class="cost" id="V_pCost">—</td></tr>
+      </table>
+      <div class="note">Each trainer pays Stardust for the Pokémon they <em>receive</em>. Shiny or Legendary makes it a Special Trade.</div>
+    </div>
+  </div>
+
+  <details>
+    <summary>How it's scored &amp; the market calibration</summary>
+    <p>Index = Class × Shiny × Background × Form × Obtainability × Meta × Fan × IV × Age × Level × Moves × Lucky. Score = 100 × ln(Index) / ln(max). Tiers: F &lt;4 · D 4–9 · C 9–22 · B 22–55 · A 55–120 · S 120–280 · S+ 280+.</p>
+    <p><b>Market-calibrated to ~2,100 eldorado listings:</b> background and shiny dominate; <code>fan</code> &amp; <code>meta</code> (which species) were shrunk because the market barely distinguishes legendaries at a fixed background+shiny. Backgrounds are tiered global &lt; standard city &lt; premium city &lt; flagship (NYC/Osaka). Apex, Gigantamax, Dynamax and rare costumes are explicit forms. IV is light (rerolls on trade); Lucky adds little (matches market).</p>
+    <table class="m">
+      <tr><th>Friendship</th><th>Reg/Regional caught</th><th>new</th><th>Shiny/Legend caught</th><th>new</th></tr>
+      <tr><td>Good</td><td class="cost">100</td><td class="cost">20,000</td><td class="cost">20,000</td><td class="cost">1,000,000</td></tr>
+      <tr><td>Great</td><td class="cost">100</td><td class="cost">16,000</td><td class="cost">16,000</td><td class="cost">800,000</td></tr>
+      <tr><td>Ultra</td><td class="cost">100</td><td class="cost">1,600</td><td class="cost">1,600</td><td class="cost">80,000</td></tr>
+      <tr><td>Best</td><td class="cost">100</td><td class="cost">800</td><td class="cost">800</td><td class="cost">40,000</td></tr>
+    </table>
+  </details>
+
+  <footer>Sources: PvPoke · pokebase attacker/mega/dynamax tier lists · Bulbapedia trade mechanics · LeekDuck shiny checklist · eldorado.gg live listings (asking prices). Trade value in Pokémon GO is informal &amp; community-driven — a relative model, not an official market.</footer>
+</div>
+
+<script>
+var DB=[
+{n:"Mewtwo",c:"legendary",f:2,m:2},{n:"Rayquaza",c:"legendary",f:2,m:2},{n:"Kyogre",c:"legendary",f:1,m:2},{n:"Groudon",c:"legendary",f:1,m:2},{n:"Dialga",c:"legendary",f:1,m:2},{n:"Palkia",c:"legendary",f:1,m:2},{n:"Giratina",c:"legendary",f:2,m:2},{n:"Zacian",c:"legendary",f:2,m:2},{n:"Zamazenta",c:"legendary",f:1,m:2},{n:"Reshiram",c:"legendary",f:1,m:2},{n:"Zekrom",c:"legendary",f:1,m:2},{n:"Kyurem",c:"legendary",f:1,m:2},{n:"Eternatus",c:"legendary",f:1,m:2,s:0},{n:"Lugia",c:"legendary",f:2,m:2},{n:"Ho-Oh",c:"legendary",f:2,m:2},{n:"Xerneas",c:"legendary",f:1,m:2},{n:"Yveltal",c:"legendary",f:1,m:2},{n:"Lunala",c:"legendary",f:1,m:2,s:0},{n:"Solgaleo",c:"legendary",f:1,m:1,s:0},{n:"Necrozma",c:"legendary",f:1,m:2},{n:"Heatran",c:"legendary",f:0,m:2},{n:"Latios",c:"legendary",f:1,m:2},{n:"Latias",c:"legendary",f:1,m:1},{n:"Raikou",c:"legendary",f:1,m:1},{n:"Entei",c:"legendary",f:1,m:1},{n:"Suicune",c:"legendary",f:1,m:1},{n:"Articuno",c:"legendary",f:1,m:1},{n:"Zapdos",c:"legendary",f:1,m:1},{n:"Moltres",c:"legendary",f:1,m:1},{n:"Registeel",c:"legendary",f:0,m:1},{n:"Regirock",c:"legendary",f:0,m:1},{n:"Regice",c:"legendary",f:0,m:1},{n:"Regigigas",c:"legendary",f:0,m:0},{n:"Zygarde",c:"legendary",f:1,m:1,s:0},{n:"Cresselia",c:"legendary",f:0,m:0},{n:"Cobalion",c:"legendary",f:0,m:1},{n:"Terrakion",c:"legendary",f:0,m:2},{n:"Virizion",c:"legendary",f:0,m:1},{n:"Tornadus",c:"legendary",f:1,m:2},{n:"Thundurus",c:"legendary",f:1,m:2},{n:"Landorus",c:"legendary",f:1,m:2},{n:"Regieleki",c:"legendary",f:0,m:1},{n:"Regidrago",c:"legendary",f:0,m:1},{n:"Uxie",c:"legendary",f:0,m:1},{n:"Mesprit",c:"legendary",f:0,m:1},{n:"Azelf",c:"legendary",f:1,m:1},{n:"Tapu Koko",c:"legendary",f:1,m:1},{n:"Tapu Lele",c:"legendary",f:1,m:2},{n:"Tapu Bulu",c:"legendary",f:0,m:1},{n:"Tapu Fini",c:"legendary",f:1,m:1},{n:"Articuno (Galarian)",c:"legendary",f:1,m:1,s:0},{n:"Zapdos (Galarian)",c:"legendary",f:1,m:1,s:0},{n:"Moltres (Galarian)",c:"legendary",f:1,m:1,s:0},
+{n:"Mew",c:"mythical",f:2,m:1,u:1},{n:"Celebi",c:"mythical",f:2,m:0,u:1},{n:"Jirachi",c:"mythical",f:1,m:0,u:1},{n:"Darkrai",c:"mythical",f:2,m:1,u:1},{n:"Shaymin",c:"mythical",f:1,m:0,u:1},{n:"Genesect",c:"mythical",f:1,m:1,u:1},{n:"Marshadow",c:"mythical",f:1,m:2,s:0,u:1},{n:"Meloetta",c:"mythical",f:1,m:1,u:1},{n:"Keldeo",c:"mythical",f:1,m:2,u:1},{n:"Deoxys",c:"mythical",f:1,m:1,u:1},{n:"Diancie",c:"mythical",f:1,m:1,u:1},
+{n:"Dragonite",c:"pseudo",f:2,m:1},{n:"Tyranitar",c:"pseudo",f:2,m:2},{n:"Salamence",c:"pseudo",f:1,m:1},{n:"Metagross",c:"pseudo",f:1,m:2},{n:"Garchomp",c:"pseudo",f:2,m:2},{n:"Hydreigon",c:"pseudo",f:1,m:1},{n:"Goodra",c:"pseudo",f:0,m:0},{n:"Kommo-o",c:"pseudo",f:1,m:1},{n:"Dragapult",c:"pseudo",f:2,m:1,s:0},{n:"Baxcalibur",c:"pseudo",f:1,m:2},
+{n:"Kangaskhan",c:"regional",f:1,m:0},{n:"Tauros",c:"regional",f:0,m:0},{n:"Mr. Mime",c:"regional",f:1,m:0},{n:"Heracross",c:"regional",f:1,m:1},{n:"Corsola (Galarian)",c:"regional",f:0,m:2},{n:"Pachirisu",c:"regional",f:1,m:0},{n:"Relicanth",c:"regional",f:0,m:0},{n:"Tropius",c:"regional",f:0,m:0},{n:"Comfey",c:"regional",f:1,m:0,s:0},{n:"Torkoal",c:"regional",f:0,m:1},{n:"Sigilyph",c:"regional",f:0,m:0},{n:"Heatmor",c:"regional",f:0,m:0},{n:"Durant",c:"regional",f:0,m:1},{n:"Bouffalant",c:"regional",f:0,m:0},{n:"Throh",c:"regional",f:0,m:0},{n:"Sawk",c:"regional",f:0,m:0},{n:"Maractus",c:"regional",f:0,m:0},
+{n:"Guzzlord",c:"ub",f:0,m:1},{n:"Nihilego",c:"ub",f:1,m:1},{n:"Buzzwole",c:"ub",f:1,m:1},{n:"Pheromosa",c:"ub",f:1,m:1},{n:"Kartana",c:"ub",f:1,m:1},{n:"Celesteela",c:"ub",f:1,m:1},{n:"Xurkitree",c:"ub",f:1,m:1},{n:"Stakataka",c:"ub",f:0,m:1},{n:"Blacephalon",c:"ub",f:1,m:2},
+{n:"Charizard",c:"rare",f:2,m:1},{n:"Gengar",c:"rare",f:2,m:2},{n:"Gardevoir",c:"rare",f:2,m:1},{n:"Lucario",c:"rare",f:2,m:2},{n:"Blaziken",c:"rare",f:1,m:2},{n:"Greninja",c:"rare",f:2,m:1},{n:"Sceptile",c:"rare",f:1,m:1},{n:"Gyarados",c:"rare",f:2,m:1},{n:"Empoleon",c:"rare",f:1,m:2},{n:"Aegislash",c:"rare",f:1,m:1},{n:"Unown",c:"rare",f:1,m:0},{n:"Absol",c:"rare",f:1,m:1},{n:"Mimikyu",c:"rare",f:2,m:0,s:0},{n:"Lapras",c:"rare",f:2,m:1},{n:"Umbreon",c:"rare",f:2,m:1},{n:"Sylveon",c:"rare",f:2,m:1},{n:"Espeon",c:"rare",f:1,m:1},{n:"Togekiss",c:"rare",f:1,m:1},{n:"Mamoswine",c:"rare",f:1,m:2},{n:"Rhyperior",c:"rare",f:0,m:2},{n:"Conkeldurr",c:"rare",f:0,m:1},{n:"Chandelure",c:"rare",f:1,m:2},{n:"Volcarona",c:"rare",f:1,m:1},{n:"Haxorus",c:"rare",f:1,m:2},{n:"Annihilape",c:"rare",f:1,m:2},{n:"Kingambit",c:"rare",f:1,m:1},{n:"Gholdengo",c:"rare",f:1,m:2},{n:"Melmetal",c:"rare",f:1,m:2},{n:"Meowscarada",c:"rare",f:1,m:1},{n:"Skeledirge",c:"rare",f:1,m:1},{n:"Quaquaval",c:"rare",f:1,m:1},{n:"Cinderace",c:"rare",f:1,m:2},{n:"Inteleon",c:"rare",f:1,m:2},{n:"Rillaboom",c:"rare",f:1,m:2},{n:"Primarina",c:"rare",f:1,m:1},{n:"Incineroar",c:"rare",f:1,m:1},{n:"Decidueye",c:"rare",f:1,m:1},{n:"Toxtricity",c:"rare",f:1,m:1},{n:"Grimmsnarl",c:"rare",f:1,m:1},{n:"Hatterene",c:"rare",f:1,m:1},{n:"Aggron",c:"rare",f:1,m:1},{n:"Sableye",c:"rare",f:0,m:1},{n:"Scizor",c:"rare",f:1,m:1},{n:"Weavile",c:"rare",f:1,m:2},{n:"Kleavor",c:"rare",f:1,m:1},{n:"Ursaluna",c:"rare",f:1,m:1},{n:"Sneasler",c:"rare",f:1,m:1},{n:"Blastoise",c:"rare",f:2,m:1},{n:"Venusaur",c:"rare",f:2,m:1},{n:"Ampharos",c:"rare",f:1,m:1},{n:"Bewear",c:"rare",f:1,m:1},{n:"Spiritomb",c:"rare",f:1,m:1},
+{n:"Snorlax",c:"uncommon",f:2,m:1},{n:"Excadrill",c:"uncommon",f:0,m:2},{n:"Lickitung",c:"uncommon",f:0,m:1},{n:"Tinkaton",c:"uncommon",f:1,m:1},{n:"Ditto",c:"uncommon",f:1,m:0},{n:"Machamp",c:"uncommon",f:1,m:1},{n:"Magnezone",c:"uncommon",f:0,m:1},{n:"Mawile",c:"uncommon",f:1,m:1},{n:"Wyrdeer",c:"uncommon",f:0,m:0},{n:"Overqwil",c:"uncommon",f:0,m:1},{n:"Clodsire",c:"uncommon",f:1,m:1},{n:"Dudunsparce",c:"uncommon",f:1,m:0},{n:"Maushold",c:"uncommon",f:1,m:0},{n:"Blissey",c:"uncommon",f:1,m:2},{n:"Malamar",c:"uncommon",f:0,m:1},{n:"Charcadet",c:"uncommon",f:1,m:0},{n:"Froakie",c:"uncommon",f:1,m:0},{n:"Honedge",c:"uncommon",f:1,m:0},{n:"Gimmighoul",c:"uncommon",f:1,m:0},{n:"Huntail",c:"uncommon",f:0,m:0},{n:"Vulpix (Alolan)",c:"uncommon",f:2,m:0},{n:"Mudsdale",c:"uncommon",f:0,m:1},
+{n:"Altaria",c:"common",f:1,m:1},{n:"Azumarill",c:"common",f:1,m:1},{n:"Medicham",c:"common",f:0,m:1},{n:"Pikachu",c:"common",f:2,m:0},{n:"Eevee",c:"common",f:2,m:0},{n:"Magikarp",c:"common",f:1,m:0},{n:"Swablu",c:"common",f:1,m:0},{n:"Wooper",c:"common",f:0,m:0},{n:"Chansey",c:"common",f:0,m:1},{n:"Bulbasaur",c:"common",f:2,m:0},{n:"Squirtle",c:"common",f:2,m:0},{n:"Charmander",c:"common",f:2,m:0},{n:"Impidimp",c:"common",f:1,m:0},{n:"Alomomola",c:"common",f:0,m:0}
+];
+var CLS={common:["Common",1.0],uncommon:["Uncommon",1.3],rare:["Rare",1.8],pseudo:["Pseudo-legendary",1.9],ub:["Ultra Beast / Paradox",2.2],regional:["Regional exclusive",3.0],legendary:["Legendary",2.5],mythical:["Mythical",3.2]};
+var ORDER=["legendary","mythical","pseudo","regional","ub","rare","uncommon","common"];
+var fanMult=[1.0,1.05,1.12], metaMult=[1.0,1.06,1.12];
+var BG=[
+{g:"No background",n:"None",m:1.0},
+{g:"Global / event (no location)",n:"Global special / Go Tour (global)",m:1.3},
+{g:"Location — standard city",n:"Tokyo",m:1.9},{g:"Location — standard city",n:"Chicago",m:1.9},{g:"Location — standard city",n:"Los Angeles",m:1.9},{g:"Location — standard city",n:"Taiwan / Tainan",m:1.9},{g:"Location — standard city",n:"Sendai",m:1.9},{g:"Location — standard city",n:"Madrid",m:1.9},{g:"Location — standard city",n:"Mumbai",m:1.9},{g:"Location — standard city",n:"Indonesia",m:1.9},{g:"Location — standard city",n:"Other city / location",m:1.9},
+{g:"Location — premium city",n:"New Jersey",m:2.5},{g:"Location — premium city",n:"Paris",m:2.5},{g:"Location — premium city",n:"Copenhagen",m:2.5},{g:"Location — premium city",n:"Fukuoka",m:2.5},{g:"Location — premium city",n:"Nagasaki",m:2.5},
+{g:"Location — flagship (in-person)",n:"New York",m:3.0},{g:"Location — flagship (in-person)",n:"Osaka",m:3.0}
+];
+var FORM=[{n:"Standard",m:1.0},{n:"Costume — hat / visor",m:1.4},{n:"Shadow / Purified",m:1.15},{n:"Dynamax",m:1.3},{n:"Gigantamax",m:1.7},{n:"Costume — rare / vintage",m:2.0},{n:"Apex (Lugia / Ho-Oh)",m:2.4}];
+var COST={regular:{good:[100,20000],great:[100,16000],ultra:[100,1600],best:[100,800]},special:{good:[20000,1000000],great:[16000,800000],ultra:[1600,80000],best:[800,40000]}};
+var maxRaw=3.2*8*3.0*2.5*2.4*1.12*1.12*1.15*1.2*1.3*1.4*1.1, lnMax=Math.log(maxRaw);
+var tiers=[[280,"S+","#EEEDFE","#3C3489","#534AB7","Grail tier — a centerpiece most collectors never see twice."],[120,"S","#FAECE7","#712B13","#993C1D","Trophy tier — highly sought; expect to give up another rare."],[55,"A","#FAEEDA","#633806","#854F0B","Premium — a strong, desirable pickup with real pull."],[22,"B","#E1F5EE","#085041","#0F6E56","Solid — a fair shiny-for-shiny or a stack of favors."],[9,"C","#E6F1FB","#0C447C","#185FA5","Modest — nice to have, common enough to trade freely."],[4,"D","#F4F0DF","#2C2C2A","#888780","Low — filler; most trainers already have one."],[0,"F","#F4F0DF","#2C2C2A","#888780","Negligible — dex-fill or transfer fodder."]];
+
+function shinyOK(p){return p.s!==0;}
+function tierFor(r){for(var i=0;i<tiers.length;i++){if(r>=tiers[i][0])return tiers[i];}return tiers[6];}
+var eurTiers=[[450,"S+","#EEEDFE","#3C3489","#534AB7","Grail — four-figure asking prices; a genuine centerpiece."],[180,"S","#FAECE7","#712B13","#993C1D","Trophy — hundreds of dollars; top-shelf trade."],[80,"A","#FAEEDA","#633806","#854F0B","Premium — a strong, pricey pickup."],[35,"B","#E1F5EE","#085041","#0F6E56","Solid — a mid-value trade."],[16,"C","#E6F1FB","#0C447C","#185FA5","Modest — low-to-mid value; trades freely."],[8,"D","#F4F0DF","#2C2C2A","#888780","Low — cheap; most trainers have one."],[0,"F","#F4F0DF","#2C2C2A","#888780","Filler — a few dollars at most."]];
+function tierForEUR(e){for(var i=0;i<eurTiers.length;i++){if(e>=eurTiers[i][0])return eurTiers[i];}return eurTiers[6];}
+function midEUR(mb){return mb?Math.sqrt(mb[0]*mb[1]):0;}
+function find(n){for(var i=0;i<DB.length;i++){if(DB[i].n===n)return DB[i];}return DB[0];}
+function fmt(n){return n.toLocaleString("en-US");}
+function fillSpecies(sel){ORDER.forEach(function(k){var g=document.createElement("optgroup");g.label=CLS[k][0];
+  DB.filter(function(p){return p.c===k;}).sort(function(a,b){return a.n<b.n?-1:1;}).forEach(function(p){var o=document.createElement("option");o.value=p.n;o.textContent=p.n+(p.u?" (untradeable)":"");g.appendChild(o);});sel.appendChild(g);});}
+function fillBg(sel){var cur=null,og=null;BG.forEach(function(b){if(b.g!==cur){cur=b.g;og=document.createElement("optgroup");og.label=b.g;sel.appendChild(og);}var o=document.createElement("option");o.value=b.m;o.textContent=b.n;og.appendChild(o);});}
+function fillForm(sel){FORM.forEach(function(f){var o=document.createElement("option");o.value=f.m;o.textContent=f.n;sel.appendChild(o);});}
+function selByText(sel,t){for(var i=0;i<sel.options.length;i++){if(sel.options[i].textContent===t){sel.selectedIndex=i;return;}}}
+function idx(p,sv,bv,fv,ov,iv,av,lv,mv,tk){return CLS[p.c][1]*sv*bv*(fv||1)*(ov||1)*metaMult[p.m]*fanMult[p.f]*(iv||1)*(av||1)*(lv||1)*(mv||1)*(tk||1);}
+function tradeCost(special,isNew,fr){return COST[special?"special":"regular"][fr][isNew?1:0];}
+function marketEUR(p,sv,bv,fv){if(p.u)return null;
+  var shiny=sv>1.0001, leg=(p.c==="legendary"||p.c==="mythical");
+  var apex=fv>2.3, costR=Math.abs(fv-2.0)<0.05, costC=Math.abs(fv-1.4)<0.05, gmax=Math.abs(fv-1.7)<0.05, dmax=Math.abs(fv-1.3)<0.05;
+  if(apex)return[130,190];
+  if(costR)return shiny?[120,420]:[40,120];
+  if(costC)return shiny?[25,90]:[8,30];
+  if(gmax)return shiny?[27,180]:[5,15];
+  if(dmax)return shiny?[20,60]:[5,12];
+  if(!shiny){if(bv>=2.6)return[40,90];if(bv>=1.9)return[8,25];if(bv>=1.3)return[5,12];return leg?[4,7]:[3,6];}
+  if(bv>=2.9)return leg?[230,650]:[120,320];
+  if(bv>=2.3)return leg?[80,200]:[60,150];
+  if(bv>=1.9)return leg?[40,95]:[40,90];
+  if(bv>=1.3)return leg?[22,50]:[13,30];
+  return leg?[13,45]:(p.c==="regional"?[5,10]:[5,15]);}
+function eurStr(mb){return mb?"€"+mb[0]+"–"+mb[1]:"—";}
+
+["A_species","F_species","V_a_species","V_b_species"].forEach(function(id){fillSpecies(document.getElementById(id));});
+["A_bg","F_bg","V_a_bg","V_b_bg"].forEach(function(id){fillBg(document.getElementById(id));});
+["A_form","F_form","V_a_form","V_b_form"].forEach(function(id){fillForm(document.getElementById(id));});
+document.getElementById("A_species").value="Rayquaza"; selByText(document.getElementById("A_bg"),"Osaka");
+document.getElementById("F_species").value="Pachirisu";
+document.getElementById("V_a_species").value="Rayquaza"; selByText(document.getElementById("V_a_bg"),"Osaka");
+document.getElementById("V_b_species").value="Mewtwo"; selByText(document.getElementById("V_b_bg"),"New York");
+
+document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});t.classList.add("on");
+  ["appraise","fair","versus"].forEach(function(n){document.getElementById("panel-"+n).classList.toggle("hidden",n!==t.dataset.t);});});});
+
+function mkChip(txt,on){var c=document.createElement("span");c.className="bchip";c.style.background=on?"var(--surface2)":"transparent";c.style.color=on?"var(--text)":"var(--text3)";c.textContent=txt;return c;}
+function G(id){return document.getElementById(id);}
+
+function renderAppraise(){
+  var p=find(G("A_species").value);
+  G("A_cClass").textContent=CLS[p.c][0]+" ×"+CLS[p.c][1];
+  G("A_cMeta").textContent="meta ×"+metaMult[p.m];G("A_cFan").textContent="fan ×"+fanMult[p.f];
+  G("A_cShiny").textContent=shinyOK(p)?"shiny released":"shiny not yet released";
+  var sh=G("A_shiny"),note=G("A_shinyNote");for(var i=1;i<sh.options.length;i++)sh.options[i].disabled=!shinyOK(p);
+  if(!shinyOK(p)){sh.value="1.0";note.textContent="shiny not released — non-shiny only";}else note.textContent="";
+  var sv=+sh.value,bv=+G("A_bg").value,fv=+G("A_form").value,ov=+G("A_obtain").value,iv=+G("A_iv").value,av=+G("A_age").value,lv=+G("A_level").value,mv=+G("A_moves").value,tk=+G("A_trinket").value;
+  var bd=G("A_break");bd.innerHTML="";
+  [["class",CLS[p.c][1]],["shiny",sv],["bg",bv],["form",fv],["obtain",ov],["meta",metaMult[p.m]],["fan",fanMult[p.f]],["IV",iv],["age",av],["level",lv],["moves",mv],["lucky",tk]].forEach(function(x){bd.appendChild(mkChip(x[0]+" ×"+(+x[1]).toFixed(2).replace(/\.?0+$/,""),x[1]>1.0001));});
+  var badge=G("A_badge");
+  if(p.u){badge.style.background="var(--surface3)";badge.style.color="var(--text2)";G("A_tier").textContent="🔒";G("A_score").textContent="—";G("A_raw").textContent="—";G("A_gauge").style.width="0%";G("A_verdict").textContent="Untradeable — "+p.n+" (Mythical) can't be traded, so it has no trade value.";}
+  else{var raw=idx(p,sv,bv,fv,ov,iv,av,lv,mv,tk),e=midEUR(marketEUR(p,sv,bv,fv)),t=tierForEUR(e),score=e<=0?0:Math.min(100,Math.round(100*Math.log(e)/Math.log(2000)));
+    G("A_raw").textContent=Math.round(raw);G("A_score").textContent=score;G("A_tier").textContent=t[1];badge.style.background=t[2];badge.style.color=t[3];G("A_gauge").style.width=Math.max(score,2)+"%";G("A_gauge").style.background=t[4];G("A_verdict").textContent=t[5];}
+  var special=(sv>1.0001)||p.c==="legendary"||p.c==="mythical",fr=G("A_friend").value,isNew=G("A_new").checked;
+  G("A_cost").textContent=fmt(tradeCost(special,isNew,fr));
+  var sp=G("A_special");sp.textContent=special?"Special trade":"Standard trade";sp.style.borderColor=special?"var(--bad)":"var(--border)";sp.style.color=special?"var(--bad)":"var(--text3)";
+  G("A_costNote").textContent=special?"Shiny/Legendary → Special Trade (limit 1/day). "+(isNew?"New to your dex → higher rate.":"Already registered → cheaper rate."):"Standard trade — flat 100 if already in your dex.";
+  var mb=marketEUR(p,sv,bv,fv);
+  if(mb){G("A_market").textContent="€"+mb[0]+" – €"+mb[1];G("A_marketUsd").textContent="≈ $"+Math.round(mb[0]/0.898)+" – $"+Math.round(mb[1]/0.898)+" · asking";}
+  else{G("A_market").textContent="—";G("A_marketUsd").textContent="untradeable";}
+}
+
+function renderFair(){
+  var p=find(G("F_species").value),sv=+G("F_shiny").value,bv=+G("F_bg").value,fv=+G("F_form").value;
+  if(!shinyOK(p)&&sv>1){sv=1;G("F_shiny").value="1.0";}
+  var mb=marketEUR(p,sv,bv,fv),target=midEUR(mb),t=tierForEUR(target);
+  G("F_raw").textContent=p.u?"—":"€"+Math.round(target);G("F_tier").textContent=p.u?"untradeable":t[1];
+  G("F_eur").textContent=mb?eurStr(mb):"";
+  var list=G("F_list");list.innerHTML="";
+  if(p.u||!target){list.innerHTML='<div class="note">Mythicals can’t be traded, so there’s no equivalent.</div>';return;}
+  var pool=[];
+  DB.forEach(function(q){if(q.u||q.n===p.n)return;var sh=shinyOK(q)?6.0:1.0;
+    [["",1.0],[" + city BG",1.9],[" + flagship BG",3.0]].forEach(function(bg){
+      var e=midEUR(marketEUR(q,sh,bg[1],1.0));if(!e)return;pool.push({label:(sh>1?"Shiny ":"")+q.n+bg[0],e:e,d:Math.abs(e-target)/target});});});
+  pool=pool.filter(function(x){return x.d<=0.18;}).sort(function(a,b){return a.d-b.d;});
+  var seen={},out=[];for(var i=0;i<pool.length&&out.length<8;i++){if(seen[pool[i].label])continue;seen[pool[i].label]=1;out.push(pool[i]);}
+  if(!out.length){list.innerHTML='<div class="note">No close matches at this value — it sits at an unusual point.</div>';return;}
+  out.forEach(function(x){var d=Math.round((x.e/target-1)*100);var row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:2px solid var(--surface3);font-size:14px";
+    row.innerHTML='<span>'+x.label+'</span><span style="color:var(--text2)">€'+Math.round(x.e)+' · '+(d>=0?"+":"")+d+'%</span>';list.appendChild(row);});
+}
+
+function vSide(pre){var p=find(G(pre+"species").value),sv=+G(pre+"shiny").value;if(!shinyOK(p)&&sv>1){sv=1;G(pre+"shiny").value="1.0";}
+  var bv=+G(pre+"bg").value,fv=+G(pre+"form").value,mb=marketEUR(p,sv,bv,fv);return{p:p,sv:sv,bv:bv,fv:fv,special:(sv>1.0001)||p.c==="legendary"||p.c==="mythical",unt:!!p.u,mb:mb,e:p.u?0:midEUR(mb)};}
+function vBadge(pre,S){G(pre+"name").textContent=S.p.n;G(pre+"eur").textContent=S.unt?"":eurStr(S.mb);
+  if(S.unt){G(pre+"raw").innerHTML='🔒';G(pre+"badge").style.background="var(--surface3)";G(pre+"badge").style.color="var(--text2)";return;}
+  var t=tierForEUR(S.e);G(pre+"raw").textContent=t[1];G(pre+"badge").style.background=t[2];G(pre+"badge").style.color=t[3];}
+
+function renderVersus(){
+  var A=vSide("V_a_"),B=vSide("V_b_"),fr=G("V_friend").value;
+  vBadge("V_a_",A);vBadge("V_b_",B);
+  var bar=G("V_bar"),vd=G("V_verdict");
+  if(A.unt||B.unt){bar.style.width="50%";bar.style.background="var(--border)";vd.textContent="One side is untradeable — no trade possible.";vd.style.color="var(--text2)";}
+  else{var share=B.e/(A.e+B.e);bar.style.width=Math.round(share*100)+"%";
+    var ratio=Math.max(A.e,B.e)/Math.min(A.e,B.e),pct=Math.round((ratio-1)*100);
+    if(pct<=15){bar.style.background="var(--good)";vd.style.color="var(--good)";vd.textContent="Roughly even — within "+pct+"%. A fair trade.";}
+    else{var youWin=B.raw>A.raw;bar.style.background="var(--bad)";vd.style.color="var(--bad)";vd.textContent=(youWin?"You come out ahead":"Your partner comes out ahead")+" by ~"+pct+"% — "+(youWin?B.p.n:A.p.n)+" is the bigger prize.";}}
+  G("V_youGet").textContent=B.p.n;G("V_pGet").textContent=A.p.n;
+  G("V_youSp").textContent=B.special?"Yes":"No";G("V_pSp").textContent=A.special?"Yes":"No";
+  G("V_youCost").textContent=B.unt?"—":fmt(tradeCost(B.special,G("V_youNew").checked,fr));
+  G("V_pCost").textContent=A.unt?"—":fmt(tradeCost(A.special,G("V_pNew").checked,fr));
+}
+
+["A_species","A_shiny","A_bg","A_form","A_obtain","A_iv","A_age","A_level","A_moves","A_trinket","A_friend","A_new"].forEach(function(id){G(id).addEventListener("change",renderAppraise);});
+["F_species","F_shiny","F_bg","F_form"].forEach(function(id){G(id).addEventListener("change",renderFair);});
+["V_a_species","V_a_shiny","V_a_bg","V_a_form","V_b_species","V_b_shiny","V_b_bg","V_b_form","V_friend","V_youNew","V_pNew"].forEach(function(id){G(id).addEventListener("change",renderVersus);});
+
+var presets={
+  osaka:function(){G("A_species").value="Rayquaza";renderAppraise();G("A_shiny").value="6.0";selByText(G("A_bg"),"Osaka");selByText(G("A_form"),"Standard");G("A_obtain").value="2.5";G("A_level").value="1.3";G("A_moves").value="1.4";},
+  apex:function(){G("A_species").value="Lugia";renderAppraise();G("A_shiny").value="1.0";selByText(G("A_bg"),"None");selByText(G("A_form"),"Apex (Lugia / Ho-Oh)");G("A_obtain").value="1.8";G("A_level").value="1.0";G("A_moves").value="1.0";},
+  cday:function(){G("A_species").value="Altaria";renderAppraise();G("A_shiny").value="3.0";selByText(G("A_bg"),"None");selByText(G("A_form"),"Standard");G("A_obtain").value="1.3";G("A_level").value="1.0";G("A_moves").value="1.0";},
+  mythic:function(){G("A_species").value="Mew";renderAppraise();G("A_shiny").value="6.0";selByText(G("A_bg"),"None");selByText(G("A_form"),"Standard");}
+};
+document.querySelectorAll(".preset").forEach(function(b){b.addEventListener("click",function(){presets[b.dataset.p]();renderAppraise();});});
+
+renderAppraise();renderFair();renderVersus();
+</script>
+</body>
+</html>
